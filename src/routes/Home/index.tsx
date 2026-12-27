@@ -62,12 +62,6 @@ const useTerminalTyper = (words: string[]) => {
   const current = useRef("");
 
   useEffect(() => {
-    // Reset on (re)mount so React Strict Mode double-invoke is clean
-    current.current = "";
-    wordIdx.current = 0;
-    setText("");
-    setHistory([]);
-
     let timer: ReturnType<typeof setTimeout>;
 
     const tick = () => {

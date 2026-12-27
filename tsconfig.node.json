@@ -21,9 +21,8 @@
     "noUncheckedSideEffectImports": true,
 
     // path alias
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     },
 
     // plugins
