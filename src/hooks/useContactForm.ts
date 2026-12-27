@@ -33,11 +33,14 @@ export const useContactForm = () => {
     setError(null);
 
     try {
-      await fetch("/", {
+      const response = await fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: encode({ "form-name": "contact", ...formData }),
       });
+      if (!response.ok) {
+        throw new Error("Message not sent. Please try again.");
+      }
 
       setSuccess(true);
       setFormData({ name: "", email: "", message: "" });
