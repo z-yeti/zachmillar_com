@@ -1,0 +1,87 @@
+---
+import { email, name } from "../data/cv";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title={`Contact | ${name}`} description="Send Zach Millar a message." image="contact">
+  <h1>Contact</h1>
+  <p>Say hello, or email <a href={`mailto:${email}`}>{email}</a>.</p>
+
+  <form name="contact" method="post" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="contact" />
+    <p class="trap" aria-hidden="true">
+      <label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </p>
+    <label for="name">Name</label>
+    <input id="name" name="name" autocomplete="name" required />
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required />
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="6" required></textarea>
+    <button class="button" type="submit">Send</button>
+    <p role="status"></p>
+  </form>
+</Page>
+
+<script>
+  // Without this script the form still works. Netlify shows its own thank you page.
+  const form = document.querySelector("form")!;
+  const button = form.querySelector("button")!;
+  const status = form.querySelector("[role=status]")!;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    status.textContent = "Sending...";
+    try {
+      const data = new URLSearchParams([...new FormData(form)].map(([key, value]) => [key, String(value)]));
+      const response = await fetch("/", { method: "POST", body: data });
+      if (!response.ok) throw new Error(response.statusText);
+      form.reset();
+      status.textContent = "Thanks! I'll be in touch soon.";
+    } catch {
+      status.textContent = "Message not sent. Please try again.";
+    }
+    button.disabled = false;
+  });
+</script>
+
+<style>
+  form {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    max-width: 580px;
+    margin-top: 36px;
+  }
+  label {
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 2px solid var(--dim);
+    border-radius: 10px;
+    background: none;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .button {
+    justify-self: start;
+    margin-top: 18px;
+  }
+  .button:disabled {
+    opacity: 0.6;
+  }
+  [role="status"] {
+    min-height: 1.5em;
+  }
+  /* Bots fill this in. People never see it. */
+  .trap {
+    position: absolute;
+    left: -200vw;
+  }
+</style>

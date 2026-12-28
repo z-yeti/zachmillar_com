@@ -1,0 +1,113 @@
+---
+import { Font } from "astro:assets";
+import { name } from "../data/cv";
+import "../styles/global.css";
+import ThemeIcon from "./ThemeIcon.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** File name in public/og */
+  image: string;
+  /** Home has the balls. Every other page has a sheet to read. */
+  home?: boolean;
+}
+
+const { title, description, image, home = false } = Astro.props;
+const path = Astro.url.pathname.replace(/(index)?\.html$/, "");
+const url = new URL(path, Astro.site).href;
+const share = new URL(`/og/${image}.jpg`, Astro.site).href;
+
+const pages = [
+  { href: "/", text: "Home" },
+  { href: "/cv", text: "CV" },
+  { href: "/playground", text: "Playground" },
+  { href: "/contact", text: "Contact" },
+];
+
+// Netlify sets this while it builds the live site, so previews and local runs are never counted
+const analytics = process.env.CONTEXT === "production" && "G-BK27G9QBK3";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload />
+    <script is:inline>
+      // Runs before the first paint, so the page never flashes the wrong theme
+      {
+        let saved;
+        try {
+          saved = localStorage.getItem("zm-theme");
+        } catch {
+          // Storage is blocked. Follow the system.
+        }
+        document.documentElement.dataset.theme =
+          saved === "light" || saved === "dark"
+            ? saved
+            : matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+      }
+    </script>
+    {
+      analytics && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${analytics}`} />
+          <script is:inline define:vars={{ analytics }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              // Google needs the arguments object itself, not an array
+              // eslint-disable-next-line prefer-rest-params
+              dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", analytics);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <header>
+      <nav aria-label="Main">
+        {pages.map(({ href, text }) => <a {href} aria-current={path === href ? "page" : undefined}>{text}</a>)}
+      </nav>
+    </header>
+    {
+      home ? (
+        <slot />
+      ) : (
+        <>
+          <button class="corner" type="button" data-theme-button aria-label="Switch light and dark mode">
+            <ThemeIcon />
+          </button>
+          <main class="sheet">
+            <slot />
+          </main>
+        </>
+      )
+    }
+    <script>
+      import "../scene/index";
+      import "../scene/theme";
+    </script>
+  </body>
+</html>
