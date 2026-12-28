@@ -298,6 +298,8 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
 
   let running = 0;
   let last = 0;
+  /** When the window last changed width */
+  let turned = -Infinity;
   const loop = (now: number) => {
     running = requestAnimationFrame(loop);
     // Reading does not need 60 frames a second
@@ -492,8 +494,10 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
   }).observe(root, { attributeFilter: ["data-theme"] });
 
   addEventListener("resize", () => {
+    if (innerWidth !== box.width) turned = performance.now();
     // A phone's address bar changes the height a little. Keep the balls where they are.
-    if (innerWidth === box.width && Math.abs(innerHeight - height) < 120) {
+    // Turning a phone can also end with a small change, and that one needs a new layout.
+    if (performance.now() - turned > 1000 && Math.abs(innerHeight - height) < 120) {
       height = innerHeight;
       box.bottom = nav.getBoundingClientRect().top - 4;
       fit();
@@ -501,6 +505,8 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
       game?.reset();
       place();
     }
+    // Resizing clears the canvas, so do not let the loop skip the next frame
+    last = 0;
     wake();
   });
   addEventListener("scroll", wake, { passive: true });

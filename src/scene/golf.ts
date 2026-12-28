@@ -308,7 +308,9 @@ export const createGame = (scene: Scene) => {
       cues = cues.filter((c) => c.wait > 0);
       for (const c of due) c.run();
 
-      box.top += ((hud.hidden ? 0 : ROOF) - box.top) * (1 - Math.exp(-dt * 2.5));
+      // A phone on its side has no room for both the score and a full size name
+      const spare = Math.max(0, box.bottom - discs[0].size - 2 * EDGE);
+      box.top = Math.min(spare, box.top + ((hud.hidden ? 0 : ROOF) - box.top) * (1 - Math.exp(-dt * 2.5)));
       hole.grown = clamp(hole.grown + (hole.on ? dt : -dt) / 0.8, 0, 1);
       hole.open = smooth(hole.grown);
       ball.shown = clamp(ball.shown + (ball.ready ? dt / 0.45 : -dt / 0.3), 0, 1);

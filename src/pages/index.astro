@@ -29,7 +29,7 @@ const [first, last] = name.split(" ");
 <style is:global>
   /* Center and width of each ball. The scene reads the layout from here, then moves them. */
   #home {
-    --unit: min(100vh, 66vw);
+    --unit: min(100svh, 66vw);
     position: fixed;
     inset: 0;
     overflow: hidden;
@@ -91,6 +91,38 @@ const [first, last] = name.split(" ");
       --x: 87%;
       --y: 9%;
       --r: 0.165;
+    }
+  }
+  /* A phone on its side: one row, sized by the room above the nav bar */
+  @media (max-height: 480px) and (orientation: landscape) {
+    #home {
+      --room: calc(100svh - 72px);
+      --unit: min(var(--room), 30vw);
+    }
+    .me {
+      --x: 19%;
+      --y: calc(var(--room) * 0.5);
+      --r: 0.9;
+    }
+    .playground {
+      --x: 45%;
+      --y: calc(var(--room) * 0.4);
+      --r: 0.56;
+    }
+    .cv {
+      --x: 78%;
+      --y: calc(var(--room) * 0.38);
+      --r: 0.4;
+    }
+    .contact {
+      --x: 63%;
+      --y: calc(var(--room) * 0.68);
+      --r: 0.44;
+    }
+    .theme {
+      --x: 93%;
+      --y: calc(var(--room) * 0.24);
+      --r: 0.26;
     }
   }
 

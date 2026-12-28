@@ -209,6 +209,25 @@ check((await send()) === "Thanks! I'll be in touch soon. / ", "a sent message sa
 const sent = await run("sent[1]");
 check(sent === "/ form-name=contact&bot-field=&name=Test&email=test%40example.com&message=a+%26+b", `the form sends every field: ${sent}`);
 
+console.log("Turning a phone");
+const balls = () => run(`JSON.stringify([...document.querySelectorAll(".disc")].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round); }))`);
+await size(SIZES.phone);
+await open("/");
+const upright = await balls();
+// Phones can report the new size in two steps
+await size([750, 392]);
+await sleep(60);
+await size([750, 292]);
+await sleep(400);
+await shot("home-turned");
+const floor = await run(`document.querySelector("header").getBoundingClientRect().top`);
+const turned = JSON.parse(await balls());
+check(turned.every(([x, y, d]) => x >= 0 && y >= 0 && x + d <= 750 && y + d <= floor), `the balls fit above the nav when turned: ${turned.join(" | ")}`);
+await size(SIZES.phone);
+await sleep(400);
+check((await balls()) === upright, "turning back restores the layout");
+await size(SIZES.desktop);
+
 console.log("Mini golf");
 await open("/");
 check(!(await run(`performance.getEntriesByType("resource").some((r) => r.name.includes("golf"))`)), "golf is not loaded up front");

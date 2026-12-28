@@ -50,6 +50,7 @@ Pink sits at the top of the screen and cyan at the bottom. The theme follows the
 - Hover and focus turn chrome into dark glass with a pink to cyan ring.
 - They drag, throw, bounce, squash a little and never overlap. Weight goes with area.
 - Arrow keys nudge the ball that has focus.
+- On a phone turned sideways they sit in one row above the nav bar.
 - Light and dark is its own small ball on Home, and a round button in the corner elsewhere. It never goes in the nav bar.
 
 ## Pages
