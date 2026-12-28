@@ -87,7 +87,7 @@ const analytics = process.env.CONTEXT === "production" && "G-BK27G9QBK3";
   <body>
     <canvas id="scene" aria-hidden="true"></canvas>
     <header>
-      <nav aria-label="Main">
+      <nav class="glass" aria-label="Main">
         {pages.map(({ href, text }) => <a {href} aria-current={path === href ? "page" : undefined}>{text}</a>)}
       </nav>
     </header>

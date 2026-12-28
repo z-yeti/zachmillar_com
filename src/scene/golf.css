@@ -4,6 +4,17 @@
 .golfing .disc p {
   display: none;
 }
+/* These are only bumpers during a round, so nobody can read, tab to or click them */
+.live .disc.go {
+  transition:
+    color 0.2s,
+    opacity 0.8s,
+    visibility 0.8s;
+}
+.golfing .disc.go {
+  opacity: 0;
+  visibility: hidden;
+}
 #golf {
   position: fixed;
   z-index: 9;
@@ -14,9 +25,6 @@
   align-items: center;
   gap: 6px;
   padding: 0 6px 0 20px;
-  background: var(--ink);
-  color: var(--base);
-  border-radius: 16px;
   font-weight: 600;
   white-space: nowrap;
 }

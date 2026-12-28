@@ -43,6 +43,7 @@ export const createGame = (scene: Scene) => {
 
   const hud = document.createElement("div");
   hud.id = "golf";
+  hud.className = "glass";
   hud.hidden = true;
   hud.innerHTML = `<p role="status"></p><button type="button" hidden>Play again</button><button type="button">Quit</button>`;
   const status = hud.querySelector("p")!;

@@ -18,7 +18,7 @@ All colors are CSS variables in `src/styles/global.css`. The shaders read the sa
 
 | Name     | Dark      | Light     | Use                               |
 | -------- | --------- | --------- | --------------------------------- |
-| `--hot`  | `#ff1d8e` | `#f0127f` | Pink edges, left split            |
+| `--hot`  | `#ff1d8e` | `#f0127f` | Pink edges, left split, Send      |
 | `--cool` | `#12e2ff` | `#00a9d6` | Cyan edges, right split, focus    |
 | `--sun`  | `#ff8a1f` | `#ff7a1f` | Tips of the striped petals        |
 | `--base` | `#07031c` | `#e6e7ef` | Page and sheet                    |
@@ -55,7 +55,8 @@ Pink sits at the top of the screen and cyan at the bottom. The theme follows the
 ## Pages
 
 - The sheet is at most 940px wide, square cornered, with a 5px pink edge on the left and cyan on the right.
-- The nav bar floats at the bottom center. Corners are 16px on bars, 12px on buttons, 10px on inputs.
+- The nav bar floats at the bottom center. It and the golf score are frosted glass: `--ink` at 72% with a 12px blur.
+- Send is pink, so it never looks like part of the nav bar. Corners are 16px on bars, 12px on buttons, 10px on inputs.
 - The CV prints black on white, on two pages, with no petals, edges or buttons.
 
 ## Reduced motion
@@ -65,4 +66,5 @@ Nothing moves on its own and nothing bounces. Balls can still be dragged. The hi
 ## Hidden golf
 
 Three taps on the name, or typing `fore`, starts it. The page balls become bumpers and hold still.
+Their labels and the sun or moon fade out, because they do nothing during a round.
 The golf ball is white with dimples, and an orange ring means it is your turn. It should look unlike every link.

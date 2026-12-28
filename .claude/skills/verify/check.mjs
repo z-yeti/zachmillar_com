@@ -216,8 +216,11 @@ await run(`for (const key of "fore") document.body.dispatchEvent(new KeyboardEve
 await sleep(4200);
 await shot("golf");
 check((await run(`document.querySelector("#golf p")?.textContent`)) === "Drag back anywhere, then let go.", "golf starts");
+const labels = `[...document.querySelectorAll(".disc.go")].map((a) => getComputedStyle(a).visibility).join()`;
+check((await run(labels)) === "hidden,hidden,hidden,hidden", "labels are hidden during golf");
 await press("Escape", 27);
-await sleep(200);
+await sleep(1000);
+check((await run(labels)) === "visible,visible,visible,visible", "labels come back after golf");
 check(await run(`document.querySelector("#golf").hidden`), "Escape quits golf");
 
 console.log("Printed CV");

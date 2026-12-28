@@ -1,6 +1,8 @@
 import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
+  // Keeps the prefix older iPhones need for the frosted nav
+  vite: { build: { cssTarget: "safari16.4" } },
   site: "https://zachmillar.dev",
   // Builds cv.html, so the address stays /cv with no slash
   build: { format: "file" },

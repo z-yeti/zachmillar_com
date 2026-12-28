@@ -110,12 +110,21 @@ header {
   bottom: 18px;
   transform: translateX(-50%);
 }
+/* Frosted bars: the nav and the golf score */
+.glass {
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: var(--base);
+  border-radius: 16px;
+  /* Safari before 18 needs the prefix. */
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent),
+    0 6px 24px #0006;
+}
 nav {
   display: flex;
   padding: 0 8px;
-  background: var(--ink);
-  color: var(--base);
-  border-radius: 16px;
   font-weight: 600;
   white-space: nowrap;
 }
