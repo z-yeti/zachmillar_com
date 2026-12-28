@@ -1,0 +1,88 @@
+---
+import { name } from "../../data/cv";
+import Page from "../../layouts/Page.astro";
+
+interface Experiment {
+  name: string;
+  about: string;
+  kind: string;
+  /** The page in this folder, like "carve" for carve.astro */
+  page: string;
+}
+
+// Each experiment is its own page in this folder. It does not have to use the Page layout.
+const experiments: Experiment[] = [];
+---
+
+<Page
+  title={`Playground | ${name}`}
+  description="Small experiments by Zach Millar, one page each."
+  image="playground"
+>
+  <h1>Playground</h1>
+  <p>Small experiments, one page each. They ignore the rest of the site.</p>
+  {
+    experiments.length ? (
+      <ul>
+        {experiments.map(({ name, about, kind, page }) => (
+          <li>
+            <a href={`/playground/${page}`}>
+              <strong>{name}</strong>
+              <span>{about}</span>
+              <span>{kind}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="none">Nothing here yet. The first experiment is on its way.</p>
+    )
+  }
+</Page>
+
+<style>
+  ul {
+    margin-top: 44px;
+    list-style: none;
+  }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 6em;
+    align-items: baseline;
+    gap: 2px 28px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  strong,
+  .none {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+  }
+  strong {
+    font-size: 27px;
+    line-height: 1;
+  }
+  a:hover strong {
+    text-decoration: underline 2px;
+    text-underline-offset: 6px;
+  }
+  .none {
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  @media (max-width: 760px) {
+    a {
+      grid-template-columns: 1fr auto;
+    }
+    strong {
+      grid-column: 1 / -1;
+      font-size: 24px;
+    }
+  }
+</style>
