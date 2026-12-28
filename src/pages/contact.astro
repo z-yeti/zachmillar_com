@@ -18,7 +18,7 @@ import Page from "../layouts/Page.astro";
     <input id="email" name="email" type="email" autocomplete="email" required />
     <label for="message">Message</label>
     <textarea id="message" name="message" rows="6" required></textarea>
-    <button class="button" type="submit">Send</button>
+    <button class="button hot" type="submit">Send</button>
     <p role="status"></p>
   </form>
 </Page>
@@ -72,9 +72,6 @@ import Page from "../layouts/Page.astro";
   .button {
     justify-self: start;
     margin-top: 18px;
-    background: var(--hot);
-    /* Dark in both themes, so it stays readable on pink */
-    color: #07031c;
   }
   .button:disabled {
     opacity: 0.6;

@@ -50,6 +50,14 @@ export const createGame = (scene: Scene) => {
   const [again, quit] = hud.querySelectorAll("button");
   document.body.insertAdjacentHTML("beforeend", `<svg id="aim" aria-hidden="true" hidden><line/><circle r="7"/></svg>`);
   document.body.append(hud);
+
+  const intro = document.createElement("dialog");
+  intro.id = "golf-intro";
+  intro.setAttribute("aria-labelledby", "golf-title");
+  intro.innerHTML = `<h2 id="golf-title"></h2><p></p>
+    <p>Five holes, as few strokes as you can. Drag back anywhere, then let go to hit the ball. The other balls are bumpers.</p>
+    <form method="dialog"><button class="button hot" value="play">Play</button><button class="button">Not now</button></form>`;
+  document.body.append(intro);
   const aimLine = document.querySelector("#aim")!;
 
   const ball = {
@@ -260,6 +268,18 @@ export const createGame = (scene: Scene) => {
     ball,
     hole,
 
+    /** Says what this is before anything moves */
+    invite() {
+      if (game.playing) return;
+      intro.querySelector("h2")!.textContent = best ? "Back for more" : "You found mini golf";
+      intro.querySelector("p")!.textContent = best
+        ? `Your best is ${strokesText(best)}. See if you can go lower.`
+        : "Good job. Now see how low you can go.";
+      intro.returnValue = "";
+      // Wait for the last tap to finish, or it can land on a button
+      setTimeout(() => intro.showModal(), 350);
+    },
+
     start() {
       if (game.playing) return;
       game.playing = true;
@@ -354,6 +374,8 @@ export const createGame = (scene: Scene) => {
     scene.follow(ball);
   };
 
+  intro.addEventListener("close", () => intro.returnValue === "play" && game.start());
+  intro.addEventListener("click", (e) => e.target === intro && intro.close());
   again.addEventListener("click", game.start);
   quit.addEventListener("click", game.stop);
 

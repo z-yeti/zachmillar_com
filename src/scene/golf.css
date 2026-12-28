@@ -49,6 +49,66 @@
   outline-offset: -5px;
   border-radius: 12px;
 }
+#golf-intro {
+  width: min(460px, 100vw - 48px);
+  padding: clamp(24px, 6vh, 40px) clamp(24px, 7vw, 40px);
+  border: 0;
+  background: var(--base);
+  color: var(--ink);
+  box-shadow:
+    -5px 0 var(--hot),
+    5px 0 var(--cool);
+}
+#golf-intro::backdrop {
+  background: color-mix(in srgb, var(--base) 55%, transparent);
+}
+#golf-intro[open],
+#golf-intro[open]::backdrop {
+  animation: golf-in 0.5s;
+}
+@keyframes golf-in {
+  from {
+    opacity: 0;
+  }
+}
+#golf-intro h2 {
+  font-size: clamp(24px, 6.4vw, 32px);
+  line-height: 1.1;
+  text-shadow:
+    -0.036em 0 var(--hot),
+    0.036em 0 var(--cool);
+}
+#golf-intro h2 + p {
+  margin-top: 14px;
+  font-weight: 600;
+}
+#golf-intro p + p {
+  margin-top: 6px;
+}
+#golf-intro p {
+  text-wrap: balance;
+}
+#golf-intro form {
+  display: flex;
+  gap: 4px;
+  margin-top: 24px;
+}
+/* The way out is quieter than the way in */
+#golf-intro .button:not(.hot) {
+  background: none;
+  color: var(--ink);
+  padding: 0 18px;
+}
+/* A phone on its side */
+@media (max-height: 480px) {
+  #golf-intro {
+    width: min(600px, 100vw - 48px);
+    padding: 18px 28px;
+  }
+  #golf-intro form {
+    margin-top: 12px;
+  }
+}
 #aim {
   position: fixed;
   inset: 0;

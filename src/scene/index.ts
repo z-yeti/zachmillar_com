@@ -366,7 +366,7 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
   const golf = async () => {
     if (still.matches) return;
     game ??= (await import("./golf")).createGame(api);
-    game.start();
+    game.invite();
   };
 
   for (const d of discs) {
@@ -468,7 +468,7 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
   }
 
   addEventListener("pointerdown", (e) => {
-    if (game?.playing || (e.target as Element).closest(".disc, nav, .sheet, .corner")) return;
+    if (game?.playing || (e.target as Element).closest(".disc, nav, .sheet, .corner, dialog")) return;
     ripple(e.clientX, e.clientY, 1.3);
     jolt(0.45);
     wake();

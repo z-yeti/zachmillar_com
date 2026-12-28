@@ -204,6 +204,11 @@ nav :focus-visible {
   font-weight: 600;
   text-decoration: none;
 }
+.button.hot {
+  background: var(--hot);
+  /* Dark in both themes, so it stays readable on pink */
+  color: #07031c;
+}
 
 @media (max-width: 760px) {
   nav {
