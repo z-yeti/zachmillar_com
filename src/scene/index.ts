@@ -97,8 +97,8 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
   const place = () => {
     for (const { el } of discs) el.style.removeProperty("--d");
     root.classList.remove("live");
-    box.width = innerWidth;
-    height = innerHeight;
+    box.width = canvas.clientWidth;
+    height = canvas.clientHeight;
     box.bottom = nav.getBoundingClientRect().top - 4;
     const homes = discs.map(({ el }) => el.getBoundingClientRect());
     root.classList.add("live");
@@ -493,22 +493,26 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
     wake();
   }).observe(root, { attributeFilter: ["data-theme"] });
 
-  addEventListener("resize", () => {
-    if (innerWidth !== box.width) turned = performance.now();
+  // Not the window's resize event. Some iPhone browsers send it before the page has its new size,
+  // and send nothing after.
+  new ResizeObserver(() => {
+    const { clientWidth, clientHeight } = canvas;
+    if (clientWidth === box.width && clientHeight === height) return;
+    if (clientWidth !== box.width) turned = performance.now();
     // A phone's address bar changes the height a little. Keep the balls where they are.
     // Turning a phone can also end with a small change, and that one needs a new layout.
-    if (performance.now() - turned > 1000 && Math.abs(innerHeight - height) < 120) {
-      height = innerHeight;
+    if (performance.now() - turned > 1000 && Math.abs(clientHeight - height) < 120) {
+      height = clientHeight;
       box.bottom = nav.getBoundingClientRect().top - 4;
       fit();
     } else {
       game?.reset();
       place();
     }
-    // Resizing clears the canvas, so do not let the loop skip the next frame
-    last = 0;
+    // Resizing clears the canvas, so draw before the browser shows it
+    draw();
     wake();
-  });
+  }).observe(canvas);
   addEventListener("scroll", wake, { passive: true });
   still.addEventListener("change", () => {
     game?.reset();

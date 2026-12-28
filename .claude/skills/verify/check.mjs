@@ -115,7 +115,8 @@ const shot = async (name) => {
 for (const domain of ["Page", "Runtime", "Log"]) await cdp(`${domain}.enable`);
 await cdp("Page.addScriptToEvaluateOnNewDocument", {
   source: `window.draws = 0; const draw = WebGL2RenderingContext.prototype.drawArrays;
-    WebGL2RenderingContext.prototype.drawArrays = function (...a) { window.draws++; return draw.apply(this, a); };`,
+    WebGL2RenderingContext.prototype.drawArrays = function (...a) { window.draws++; return draw.apply(this, a); };
+    addEventListener("resize", (e) => window.quiet && e.stopImmediatePropagation());`,
 });
 
 console.log("Every page, phone and desktop, light and dark");
@@ -214,18 +215,22 @@ const balls = () => run(`JSON.stringify([...document.querySelectorAll(".disc")].
 await size(SIZES.phone);
 await open("/");
 const upright = await balls();
-// Phones can report the new size in two steps
+// Some iPhone browsers send no resize event once the page has its new size, and the size can come in two steps
+await run("window.quiet = true");
+const sharp = `(() => { const c = document.querySelector("#scene"); return Math.abs(c.width / c.clientWidth - c.height / c.clientHeight) < 0.02; })()`;
 await size([750, 392]);
 await sleep(60);
 await size([750, 292]);
 await sleep(400);
 await shot("home-turned");
+check(await run(sharp), "the picture is not stretched when turned");
 const floor = await run(`document.querySelector("header").getBoundingClientRect().top`);
 const turned = JSON.parse(await balls());
 check(turned.every(([x, y, d]) => x >= 0 && y >= 0 && x + d <= 750 && y + d <= floor), `the balls fit above the nav when turned: ${turned.join(" | ")}`);
 await size(SIZES.phone);
 await sleep(400);
 check((await balls()) === upright, "turning back restores the layout");
+check(await run(sharp), "the picture is not stretched after turning back");
 await size(SIZES.desktop);
 
 console.log("Mini golf");
