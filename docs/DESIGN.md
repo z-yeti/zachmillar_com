@@ -64,6 +64,8 @@ Pink sits at the top of the screen and cyan at the bottom. The theme follows the
 
 Nothing moves on its own and nothing bounces. Balls can still be dragged. The hidden game stays off.
 
+Home shows one small glass note when reduced motion is on or WebGL is off. It says so once, and OK hides it for good.
+
 ## Hidden golf
 
 Three taps on the name, or typing `fore`, finds it. A small dialog says what it is, and Play starts the round. The page balls become bumpers and hold still.

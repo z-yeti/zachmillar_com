@@ -32,7 +32,33 @@ const canvas = document.querySelector<HTMLCanvasElement>("#scene")!;
 const nav = document.querySelector("header")!;
 const sheet = document.querySelector<HTMLElement>(".sheet");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+/** How far a click may wander before it counts as a drag */
+const SLIP = 12;
 const PALETTE = ["base", "deep", "mid", "hot", "cool", "sun", "ink"];
+
+/** One quiet line on Home when a setting holds the site back */
+const tip = document.querySelector<HTMLElement>("#tip");
+const tell = (text: string) => {
+  if (!tip) return;
+  tip.querySelector("span")!.textContent = text;
+  tip.hidden = false;
+};
+const TOLD = "zm-tip";
+tip?.querySelector("button")!.addEventListener("click", () => {
+  tip.hidden = true;
+  try {
+    localStorage.setItem(TOLD, "1");
+  } catch {
+    // Private windows may block storage. The note comes back next time.
+  }
+});
+const told = () => {
+  try {
+    return !!localStorage.getItem(TOLD);
+  } catch {
+    return false;
+  }
+};
 
 const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
   const { gl } = screen;
@@ -364,7 +390,7 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
   };
 
   const golf = async () => {
-    if (still.matches) return;
+    if (still.matches) return tell("You found mini golf, but it needs motion and reduced motion is on.");
     game ??= (await import("./golf")).createGame(api);
     game.invite();
   };
@@ -391,7 +417,7 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
     });
     el.addEventListener("pointermove", (e) => {
       if (!grab) return;
-      if (Math.hypot(e.clientX - grab.startX, e.clientY - grab.startY) > 6) d.dragged = true;
+      if (Math.hypot(e.clientX - grab.startX, e.clientY - grab.startY) > SLIP) d.dragged = true;
       if (!d.dragged) return;
       d.target = { x: e.clientX - grab.x, y: e.clientY - grab.y };
       if (still.matches) {
@@ -450,7 +476,7 @@ const start = (screen: NonNullable<ReturnType<typeof createGL>>) => {
     discs[0].el.addEventListener("pointerup", () => {
       if (game?.playing || discs[0].dragged) return;
       const now = performance.now();
-      taps = now - lastTap < 700 ? taps + 1 : 1;
+      taps = now - lastTap < 1500 ? taps + 1 : 1;
       lastTap = now;
       jolt(0.12 + taps * 0.1);
       if (taps === 3) {
@@ -539,3 +565,7 @@ export type Scene = ReturnType<typeof start>;
 // Without WebGL the page keeps its plain CSS look
 const screen = createGL(canvas);
 if (screen) start(screen);
+if (!told()) {
+  if (!screen) tell("This site looks better with WebGL, but it's off in your browser.");
+  else if (still.matches) tell("This site is more fun with motion, but reduced motion is on.");
+}
