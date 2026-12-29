@@ -166,9 +166,25 @@ for (const path of PAGES) {
   const idle = await run("new Promise((done) => { const n = draws; setTimeout(() => done(draws - n), 700); })");
   check(idle === 0, `${path} is still (${idle} draws)`);
 }
-await run(`for (const key of "fore") document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))`);
-await media("dark");
+
+console.log("Notes about settings that hold the site back");
+const note = () => run(`(() => { const e = document.querySelector("#tip"); return e.hidden ? "" : e.querySelector("span").textContent; })()`);
 await open("/");
+check((await note()).includes("reduced motion is on"), "reduced motion gets a note");
+await run(`document.querySelector("#tip button").click()`);
+await open("/");
+check((await note()) === "", "OK hides the note for good");
+await run(`for (const key of "fore") document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))`);
+check((await note()).includes("You found mini golf"), "finding golf with reduced motion says why it is off");
+await run("localStorage.clear()");
+await media("dark");
+const { identifier } = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "HTMLCanvasElement.prototype.getContext = () => null;" });
+await open("/");
+check((await note()).includes("WebGL"), "missing WebGL gets a note");
+await shot("home-no-webgl");
+await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+await open("/");
+check((await note()) === "", "nobody else gets a note");
 check((await run("new Promise((done) => { const n = draws; setTimeout(() => done(draws - n), 500); })")) > 10, "/ moves otherwise");
 
 console.log("Keyboard only");
@@ -244,8 +260,14 @@ check((await run("document.activeElement.textContent")) === "Play", "golf explai
 await press("Escape", 27);
 await sleep(300);
 check(await run(`document.querySelector("#golf").hidden && !document.querySelector("#golf-intro").open`), "closing the intro does not start a round");
-await run(`for (const key of "fore") document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))`);
-await sleep(600);
+// Three slow clicks from an unsteady hand
+for (let i = 0; i < 3; i++) {
+  await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: 460, y: 340, button: "left", buttons: 1, clickCount: 1 });
+  await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 468, y: 340, button: "left", buttons: 1 });
+  await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x: 468, y: 340, button: "left", clickCount: 1 });
+  await sleep(900);
+}
+check(await run(`document.querySelector("#golf-intro").open`), "three slow clicks on the name find golf");
 await press("Enter", 13, "\r");
 await sleep(4200);
 await shot("golf");
